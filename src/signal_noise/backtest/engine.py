@@ -74,13 +74,13 @@ def run_event_aware_backtest(
             prev_position = 0
             continue
 
-        execution_time_ms = signal_time_ms + decision_to_execution_latency_ms
+        execution_time_ms = round(signal_time_ms + decision_to_execution_latency_ms)
         entry = _price_at_or_after(price_times_ms, price_values, execution_time_ms)
         if entry is None:
             continue
         _, entry_price = entry
 
-        exit_target_ms = execution_time_ms + holding_horizon_seconds * 1000
+        exit_target_ms = round(execution_time_ms + holding_horizon_seconds * 1000)
         exit_fill = _price_at_or_after(price_times_ms, price_values, exit_target_ms)
         if exit_fill is None:
             continue

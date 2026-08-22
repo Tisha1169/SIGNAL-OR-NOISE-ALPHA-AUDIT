@@ -21,14 +21,15 @@ dependencies = [
   "websockets>=13.0",
   "httpx>=0.27",
   "scipy>=1.14",
-  "statsmodels>=0.14",
-  "scikit-learn>=1.5",
-  "plotly>=5.24",
-  "streamlit>=1.38",
+  "numpy>=1.26",
   "structlog>=24.4",
 ]
 
 [project.optional-dependencies]
+# Test/lint tooling. This is all CI installs -- deliberately lightweight
+# and independent of the dashboard/ML extras below, since neither the
+# test suite nor CI imports streamlit, scikit-learn, statsmodels, or
+# plotly anywhere.
 dev = [
   "pytest>=8.3",
   "pytest-asyncio>=0.24",
@@ -36,6 +37,17 @@ dev = [
   "ruff>=0.6",
   "black>=24.8",
   "mypy>=1.11",
+]
+# Only needed to run dashboard/app.py locally: `pip install -e ".[dashboard]"`.
+dashboard = [
+  "streamlit>=1.38",
+  "plotly>=5.24",
+]
+# Reserved for a future Tier-3 ML baseline (see the project's tech-decisions
+# doc); not imported anywhere yet. Not installed by default or in CI.
+ml = [
+  "scikit-learn>=1.5",
+  "statsmodels>=0.14",
 ]
 
 [tool.hatch.build.targets.wheel]
@@ -57,6 +69,10 @@ line-length = 100
 target-version = ["py311"]
 
 [tool.mypy]
-python_version = "3.11"
+# No python_version pin: mypy defaults to the running interpreter's version.
+# Pinning this to the project's minimum (3.11) while actually running under
+# a newer interpreter makes mypy reject that interpreter's own stdlib/
+# third-party type stubs (e.g. numpy's stubs use 3.12+ syntax), which is
+# an environment mismatch, not a real type error in this codebase.
 ignore_missing_imports = true
 disallow_untyped_defs = false

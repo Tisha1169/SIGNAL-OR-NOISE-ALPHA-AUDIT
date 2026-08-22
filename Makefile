@@ -1,4 +1,4 @@
-.PHONY: setup test lint fmt docker-build run-capture
+.PHONY: setup test lint typecheck ci fmt docker-build run-capture
 
 setup:
 	pip install -e ".[dev]"
@@ -8,6 +8,13 @@ test:
 
 lint:
 	ruff check .
+
+typecheck:
+	mypy src/
+
+# Mirrors exactly what .github/workflows/ci.yml runs, so `make ci` locally
+# is the single command that reproduces CI.
+ci: lint typecheck test
 
 fmt:
 	black .

@@ -33,7 +33,7 @@ def _now_ms() -> int:
 async def fetch_snapshot(symbol: str) -> DepthSnapshot:
     cfg = get_data_config()
     url = f"{cfg.rest_base_url}/api/v3/depth"
-    params = {"symbol": symbol.upper(), "limit": cfg.snapshot_limit}
+    params: dict[str, str | int] = {"symbol": symbol.upper(), "limit": cfg.snapshot_limit}
     async with httpx.AsyncClient(timeout=10.0) as client:
         resp = await client.get(url, params=params)
         resp.raise_for_status()
@@ -148,6 +148,8 @@ async def capture(symbol: str, duration_seconds: float, dry_run: bool = False) -
                         raw = await asyncio.wait_for(ws.recv(), timeout=min(remaining, 5.0))
                     except TimeoutError:
                         continue
+                    if isinstance(raw, bytes):
+                        raw = raw.decode("utf-8")
                     parsed = _parse_message(raw)
                     if isinstance(parsed, DepthDiff):
                         diffs.append(parsed)

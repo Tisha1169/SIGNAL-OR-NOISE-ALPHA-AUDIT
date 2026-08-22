@@ -99,11 +99,49 @@ real but untradeable after costs).
 
 ## Quick start
 
+Requires Python 3.11+ (tested on 3.11 and 3.12; no other version of Python,
+no external services, no API keys, and no paid infrastructure are needed
+to run the test suite).
+
 ```bash
 pip install -e ".[dev]"
-pytest
+make ci      # ruff + mypy + pytest -- exactly what CI runs
+# or, individually:
+pytest       # just the tests
+```
+
+`pip install -e ".[dev]"` installs only what the test suite actually
+imports (~10 lightweight packages, a few seconds to install) — it does
+**not** pull in Streamlit, Plotly, scikit-learn, or statsmodels. Those are
+separate optional extras, needed only if you want to run the dashboard or
+build future ML baselines, and are never installed by CI:
+
+```bash
+pip install -e ".[dashboard]"   # to run: streamlit run dashboard/app.py
+pip install -e ".[ml]"          # reserved for a future ML baseline; unused so far
+```
+
+To actually capture live market data (not required for tests):
+
+```bash
 python -m signal_noise.data.binance_capture --symbol BTCUSDT --duration 30
 ```
+
+## Continuous integration
+
+`.github/workflows/ci.yml` runs on every push/PR to `main`, on GitHub's
+standard hosted `ubuntu-latest` runners (Python 3.11 and 3.12), with no
+secrets, no external services, and no paid infrastructure — `pip install
+-e ".[dev]"`, then `ruff check .`, `mypy src/`, and `pytest -v`. The whole
+job runs in well under a minute. `make ci` reproduces it exactly, locally.
+
+**If a workflow run fails immediately with a message about the GitHub
+account being locked or restricted for billing reasons**, that is a
+GitHub account/billing-plan issue, not a problem with this repository's
+code, tests, or CI configuration — no YAML or code change can fix it. It
+has to be resolved in the account's own GitHub billing settings; once
+that's cleared, re-run the workflow (no code changes needed) and it will
+pick up from a clean state.
 
 ## Repository structure
 

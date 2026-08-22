@@ -112,15 +112,6 @@ async def capture(symbol: str, duration_seconds: float, dry_run: bool = False) -
     cfg = get_data_config()
     logger.info("capture_start", symbol=symbol, duration_seconds=duration_seconds, dry_run=dry_run)
 
-    snapshot = await fetch_snapshot(symbol)
-    logger.info(
-        "snapshot_fetched",
-        symbol=symbol,
-        last_update_id=snapshot.last_update_id,
-        n_bids=len(snapshot.bids),
-        n_asks=len(snapshot.asks),
-    )
-
     diffs: list[DepthDiff] = []
     trades: list[Trade] = []
 
@@ -128,10 +119,29 @@ async def capture(symbol: str, duration_seconds: float, dry_run: bool = False) -
     deadline = time.monotonic() + duration_seconds
     backoff = cfg.reconnect_initial_backoff_seconds
 
+    # Binance's documented bootstrap procedure (see
+    # signal_noise.lob.reconstruction module docstring) requires the diff
+    # stream to already be connected -- and therefore buffering updates --
+    # *before* the REST snapshot is fetched. Fetching the snapshot first (as
+    # an earlier version of this function did) leaves a gap between
+    # snapshot.last_update_id and the first observed diff, which is exactly
+    # the connection-handshake latency: every update in that window is
+    # silently lost and LOB replay cannot bootstrap from the snapshot at all.
+    snapshot: DepthSnapshot | None = None
+
     while time.monotonic() < deadline:
         try:
             async with websockets.connect(url, open_timeout=10) as ws:
                 backoff = cfg.reconnect_initial_backoff_seconds
+                if snapshot is None:
+                    snapshot = await fetch_snapshot(symbol)
+                    logger.info(
+                        "snapshot_fetched",
+                        symbol=symbol,
+                        last_update_id=snapshot.last_update_id,
+                        n_bids=len(snapshot.bids),
+                        n_asks=len(snapshot.asks),
+                    )
                 while time.monotonic() < deadline:
                     remaining = deadline - time.monotonic()
                     try:
@@ -149,6 +159,12 @@ async def capture(symbol: str, duration_seconds: float, dry_run: bool = False) -
             backoff = min(backoff * 2, cfg.reconnect_max_backoff_seconds)
 
     logger.info("capture_end", symbol=symbol, n_diffs=len(diffs), n_trades=len(trades))
+
+    if snapshot is None:
+        raise RuntimeError(
+            f"never established a WebSocket connection for {symbol} within "
+            f"{duration_seconds}s; no snapshot was fetched"
+        )
 
     written_paths: list[str] = []
     if not dry_run:

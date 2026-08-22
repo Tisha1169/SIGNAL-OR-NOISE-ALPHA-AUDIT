@@ -32,6 +32,22 @@ dataset — the real multi-day capture used for the study is a later phase,
 and this section will be updated with that window's actual date range once
 it is captured and archived.
 
+### Capture-order bug found and fixed during Phase 3
+
+The original capture implementation fetched the REST snapshot *before*
+opening the WebSocket connection. Replaying the resulting 120s capture
+through `signal_noise.lob.reconstruction.replay` failed immediately with a
+`SequenceGapError`: the snapshot's `last_update_id` did not straddle any
+observed diff, because the WebSocket handshake latency between the REST
+call and the stream connecting was enough for the exchange to emit updates
+nobody was listening for. Binance's documented bootstrap procedure requires
+the diff stream to already be connected before the snapshot is fetched, for
+exactly this reason. `binance_capture.capture()` was reordered accordingly
+(snapshot is now fetched immediately after the WebSocket connects, not
+before); a follow-up 45s capture reconstructed successfully (439/442 diffs
+applied, 3 pre-snapshot diffs correctly skipped, final BBO
+76916.40/76916.41).
+
 ## What cannot be reconstructed from this data
 
 - **True queue position.** The public depth-diff stream reports aggregated

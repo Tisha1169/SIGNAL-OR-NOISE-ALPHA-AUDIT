@@ -18,13 +18,19 @@ project. Consequently, the dataset used throughout this project is **captured
 in real time**, not backfilled, and the capture window is a genuine project
 constraint, not an oversight.
 
-Actual capture window: a 30-second smoke-test capture of BTCUSDT was run on
-2026-08-22 (Phase 1 acceptance check) — 1 REST snapshot, 291 depth-diff
-events, 2507 trade events, 0 sequence gaps, 0 duplicates, 0 timestamp
-violations, max observed clock skew 780ms. This is a Phase 1 connectivity
-smoke test, not the research dataset — the real multi-day capture used for
-the study happens in Phase 2, and this section will be updated with that
-window's actual date range once it is captured and archived.
+Actual capture windows so far (BTCUSDT, all on 2026-08-22, UTC hour 10):
+
+- 30s smoke test (Phase 1 acceptance check): 1 REST snapshot, 291 depth-diff
+  events, 2507 trade events, 0 sequence gaps, 0 duplicates, 0 timestamp
+  violations, max observed clock skew 780ms.
+- 120s capture (Phase 2 storage-layer verification): 1 REST snapshot, 1192
+  depth-diff events, 12205 trade events, queried back through the DuckDB
+  catalog in `signal_noise.data.storage.open_catalog`.
+
+These are short connectivity/verification captures, not the research
+dataset — the real multi-day capture used for the study is a later phase,
+and this section will be updated with that window's actual date range once
+it is captured and archived.
 
 ## What cannot be reconstructed from this data
 

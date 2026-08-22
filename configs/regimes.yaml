@@ -1,0 +1,21 @@
+# Regime-conditional stability analysis.
+
+# Bucket thresholds computed on rolling realized volatility (annualized) and
+# top-of-book liquidity (quoted depth in quote currency), evaluated first —
+# always before considering an HMM or change-point model.
+volatility_buckets:
+  low_max: 0.30
+  medium_max: 0.60
+  # anything above medium_max is "high"
+
+liquidity_buckets:
+  thin_max_quote_depth: 50000
+  medium_max_quote_depth: 250000
+  # anything above medium_max_quote_depth is "deep"
+
+# HMM/change-point escalation is only used if bucket-level survivor counts
+# show instability that simple bucketing cannot explain. Document the trigger
+# in docs/methodology.md before enabling.
+hmm:
+  enabled: false
+  n_states: 3

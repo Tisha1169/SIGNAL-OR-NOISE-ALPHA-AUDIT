@@ -1,0 +1,33 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+.venv/
+venv/
+.env
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+build/
+
+# data (never commit captured market data)
+data/raw/
+data/clean/
+data/lob/
+data/features/
+data/signals/
+data/experiments/
+data/results/
+
+# reports/experiments generated artifacts (keep dirs, ignore contents)
+experiments/*.jsonl
+experiments/*/
+reports/*.md
+reports/*.html
+reports/*.png
+!reports/README.md
+
+.DS_Store

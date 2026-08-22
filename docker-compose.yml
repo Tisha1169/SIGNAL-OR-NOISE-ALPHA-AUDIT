@@ -1,0 +1,10 @@
+services:
+  signal-noise:
+    build: .
+    volumes:
+      - ./data:/app/data
+      - ./reports:/app/reports
+      - ./experiments:/app/experiments
+    env_file:
+      - .env
+    command: ["pytest", "-v"]

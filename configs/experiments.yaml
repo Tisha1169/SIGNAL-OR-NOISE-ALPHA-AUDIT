@@ -1,0 +1,27 @@
+# Experiment protocol: explore -> freeze -> audit -> final OOS.
+
+phases:
+  - name: "explore"
+    description: "Unrestricted iteration on the explore split. No holdout access."
+  - name: "freeze"
+    description: "Methodology (features, signal registry, backtest config, stat thresholds) is frozen and git-tagged."
+  - name: "audit"
+    description: "Frozen methodology is run once on the audit split, no further changes permitted."
+  - name: "final_oos"
+    description: "Frozen methodology is run exactly once on the final holdout split."
+
+# Multiple-testing correction applied across all registered candidates.
+multiple_testing:
+  family_wise_alpha: 0.05
+  fdr_q: 0.10
+  methods:
+    - "bonferroni"
+    - "benjamini_hochberg"
+
+# Deflated Sharpe Ratio / PBO acceptance thresholds.
+statistical_gates:
+  min_deflated_sharpe: 0.0
+  max_probability_of_backtest_overfitting: 0.5
+
+tracker:
+  registry_path: "experiments/experiment_registry.jsonl"

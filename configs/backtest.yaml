@@ -1,0 +1,28 @@
+# Backtest engine configuration.
+
+# Holding horizons evaluated for each candidate signal, in seconds.
+holding_horizons_seconds:
+  - 1
+  - 5
+  - 30
+  - 60
+  - 300
+
+# Execution assumptions.
+execution:
+  # Decision-to-execution latency assumed for the event-aware backtester.
+  decision_to_execution_latency_ms: 50
+  # Fill assumption: "next_mid", "next_touch", or "aggressive_cross".
+  fill_model: "next_touch"
+
+# Purged + embargoed walk-forward cross-validation.
+cv:
+  n_splits: 6
+  purge_seconds: 60
+  embargo_seconds: 300
+
+# Experiment protocol phase split (fractions of the captured dataset, in time order).
+phase_split:
+  explore: 0.5
+  freeze_audit: 0.3
+  final_oos: 0.2

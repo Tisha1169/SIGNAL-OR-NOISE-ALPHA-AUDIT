@@ -1,0 +1,31 @@
+# Data capture and storage configuration.
+symbols:
+  - BTCUSDT
+  - ETHUSDT
+
+# Binance public market-data endpoints (no API key required).
+rest_base_url: "https://api.binance.com"
+ws_base_url: "wss://stream.binance.com:9443"
+
+# Depth stream update speed offered by Binance: "100ms" or "1000ms".
+depth_update_speed: "100ms"
+
+# REST order-book snapshot depth used to bootstrap LOB reconstruction.
+snapshot_limit: 1000
+
+# Root directory for the medallion-style Parquet lake.
+storage_root: "data"
+
+# Partition layers, relative to storage_root.
+partitions:
+  raw: "raw"
+  clean: "clean"
+  lob: "lob"
+  features: "features"
+  signals: "signals"
+  experiments: "experiments"
+  results: "results"
+
+# Reconnect policy for the capture WebSocket client.
+reconnect_initial_backoff_seconds: 1.0
+reconnect_max_backoff_seconds: 30.0

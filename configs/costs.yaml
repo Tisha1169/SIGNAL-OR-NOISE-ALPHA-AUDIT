@@ -1,0 +1,24 @@
+# Transaction cost and market impact configuration.
+
+fees:
+  # Binance spot default tier (VIP 0), taker/maker, as of capture date.
+  maker_bps: 10.0
+  taker_bps: 10.0
+
+spread_model:
+  # Use the realized quoted spread from captured data rather than an assumption.
+  source: "realized_quoted_spread"
+
+market_impact:
+  # Square-root impact model: impact = coefficient * sigma * sqrt(participation_rate)
+  model: "square_root"
+  coefficient: 1.0
+  # Sensitivity sweep multipliers applied to the calibrated coefficient.
+  sensitivity_multipliers:
+    - 1.0
+    - 2.0
+    - 3.0
+
+slippage:
+  # Additional fixed slippage buffer in basis points, applied on top of the impact model.
+  fixed_bps: 1.0

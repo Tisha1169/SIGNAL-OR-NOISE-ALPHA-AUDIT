@@ -19,6 +19,7 @@ latency.
 
 from __future__ import annotations
 
+import heapq
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 
@@ -60,9 +61,16 @@ class LOBState:
         return ba - bb
 
     def top_levels(self, n: int) -> tuple[list[tuple[float, float]], list[tuple[float, float]]]:
-        """Top `n` bid levels (descending by price) and ask levels (ascending)."""
-        top_bids = sorted(self.bids.items(), key=lambda kv: -kv[0])[:n]
-        top_asks = sorted(self.asks.items(), key=lambda kv: kv[0])[:n]
+        """Top `n` bid levels (descending by price) and ask levels (ascending).
+
+        Uses heapq.nlargest/nsmallest (O(book_size * log n)) rather than a
+        full sort of the book (O(book_size * log book_size)) -- with a
+        real ~1000-level Binance snapshot and n typically 3-5, this is the
+        difference between comparing against a heap of size n and fully
+        ordering a thousand items just to keep the first few.
+        """
+        top_bids = heapq.nlargest(n, self.bids.items(), key=lambda kv: kv[0])
+        top_asks = heapq.nsmallest(n, self.asks.items(), key=lambda kv: kv[0])
         return top_bids, top_asks
 
     def copy(self) -> LOBState:
